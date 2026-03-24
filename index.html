@@ -2,29 +2,45 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Focus & Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
     <style>
         :root {
-            --bg-color: #f8f9fa;
-            --text-color: #212529;
+            /* Premium Light Theme */
+            --bg-color: #f8fafc;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
             --card-bg: #ffffff;
-            --border-color: #e9ecef;
-            --accent-color: #4361ee;
-            --accent-hover: #3f37c9;
-            --danger-color: #ef233c;
-            --success-color: #2a9d8f;
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --border-color: #e2e8f0;
+            --primary: #4f46e5;       /* Deep Indigo */
+            --primary-hover: #4338ca;
+            --danger: #ef4444;
+            --success: #10b981;
+            
+            --font-family: 'Plus Jakarta Sans', sans-serif;
             --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            
+            /* Elevated Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-fab: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
         }
 
         [data-theme="dark"] {
-            --bg-color: #121212;
-            --text-color: #f8f9fa;
-            --card-bg: #1e1e1e;
-            --border-color: #2b2b2b;
-            --accent-color: #4cc9f0;
-            --accent-hover: #4895ef;
+            /* Premium Dark Theme */
+            --bg-color: #0f172a;      /* Slate 900 */
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: #1e293b;       /* Slate 800 */
+            --border-color: #334155;
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2);
+            --shadow-fab: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
         }
 
         body {
@@ -35,6 +51,7 @@
             display: flex; justify-content: center;
             height: 100vh; overflow: hidden;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease;
         }
 
         .app-container {
@@ -43,85 +60,113 @@
         }
 
         /* Header & Tabs */
-        header { padding: 2rem 1.5rem 1rem; position: relative; }
-        .greeting { font-size: 1.5rem; font-weight: 600; margin: 0; }
-        .live-clock { font-size: 1rem; color: #888; margin-top: 5px; }
+        header { padding: 3rem 1.5rem 1rem; position: relative; }
+        .greeting { font-size: 1.75rem; font-weight: 700; margin: 0; letter-spacing: -0.5px; }
+        .live-clock { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
         
-        .header-actions { position: absolute; top: 2rem; right: 1.5rem; display: flex; gap: 15px; }
-        .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-color); padding: 0; }
+        .header-actions { position: absolute; top: 2rem; right: 1.5rem; display: flex; gap: 16px; align-items: center; }
+        .icon-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0; display: flex; align-items: center; transition: color 0.2s; }
+        .icon-btn:hover { color: var(--primary); }
 
-        .tabs { display: flex; padding: 0 1.5rem; gap: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem; }
-        .tab-btn { background: none; border: none; color: #888; font-size: 1rem; font-weight: 500; padding: 10px 0; cursor: pointer; position: relative; }
-        .tab-btn.active { color: var(--text-color); }
-        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background-color: var(--accent-color); }
+        .tabs { display: flex; padding: 0 1.5rem; gap: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 0.95rem; font-weight: 600; padding: 12px 0; cursor: pointer; position: relative; transition: color 0.2s; }
+        .tab-btn.active { color: var(--primary); }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background-color: var(--primary); border-radius: 3px 3px 0 0; }
 
-        .view { display: none; flex: 1; padding: 0 1.5rem; overflow-y: auto; padding-bottom: 100px; }
-        .view.active { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .view { display: none; flex: 1; padding: 0 1.5rem; overflow-y: auto; padding-bottom: 120px; }
+        .view.active { display: block; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         /* Schedule Controls */
-        .view-toggles { display: flex; background: var(--border-color); border-radius: 20px; padding: 4px; margin-bottom: 1rem; }
-        .view-toggle-btn { flex: 1; border: none; background: none; padding: 6px; border-radius: 16px; font-size: 0.85rem; cursor: pointer; color: var(--text-color); }
-        .view-toggle-btn.active { background: var(--card-bg); font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .view-toggles { display: flex; background: var(--border-color); border-radius: 99px; padding: 4px; margin-bottom: 1.5rem; }
+        .view-toggle-btn { flex: 1; border: none; background: none; padding: 8px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+        .view-toggle-btn.active { background: var(--card-bg); color: var(--text-color); box-shadow: var(--shadow-sm); }
 
-        .date-picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 10px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color); }
-        .date-picker-header input[type="date"] { background: transparent; border: none; color: var(--text-color); font-family: inherit; font-weight: 600; outline: none; }
+        /* Custom Date Picker Pill */
+        .date-picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-weight: 500; color: var(--text-muted); }
+        .custom-date-picker { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 99px; padding: 8px 16px; position: relative; box-shadow: var(--shadow-sm); transition: border-color 0.2s; }
+        .custom-date-picker:hover { border-color: var(--primary); }
+        .custom-date-picker input[type="date"] { background: transparent; border: none; color: var(--text-color); font-family: inherit; font-weight: 600; outline: none; font-size: 0.9rem; padding: 0; }
+        .custom-date-picker input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
         /* Calendar Grid */
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 1rem; }
-        .cal-day-header { text-align: center; font-size: 0.7rem; color: #888; font-weight: 600; padding-bottom: 5px; }
-        .cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; font-size: 0.9rem; position: relative; }
-        .cal-day.today { border-color: var(--accent-color); font-weight: bold; color: var(--accent-color); }
-        .cal-day.has-task::after { content: ''; position: absolute; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent-color); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 1.5rem; }
+        .cal-day-header { text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color); cursor: pointer; font-size: 0.95rem; font-weight: 500; position: relative; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+        .cal-day:hover { border-color: var(--primary); }
+        .cal-day.today { background: var(--primary); color: white; border-color: var(--primary); }
+        .cal-day.has-task::after { content: ''; position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background-color: var(--primary); }
+        .cal-day.today.has-task::after { background-color: white; }
 
         /* Task List */
-        .empty-state { text-align: center; color: #888; margin-top: 3rem; font-style: italic; }
+        .empty-state { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); margin-top: 4rem; text-align: center; }
         .task-list { list-style: none; padding: 0; margin: 0; }
         
-        .task-item { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 1rem; border-radius: 12px; margin-bottom: 10px; transition: var(--transition); cursor: pointer; }
-        .task-item.completed { opacity: 0.6; }
-        .task-item.completed .task-title { text-decoration: line-through; color: #888; }
+        .task-item { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 1.25rem; border-radius: 16px; margin-bottom: 12px; transition: var(--transition); cursor: pointer; box-shadow: var(--shadow-sm); }
+        .task-item:hover { box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+        [data-theme="dark"] .task-item:hover { border-color: #475569; }
         
-        .task-header { display: flex; justify-content: space-between; align-items: center; }
-        .task-details { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .task-title { font-weight: 500; font-size: 1.05rem; transition: 0.2s; }
-        .task-meta { font-size: 0.8rem; color: #888; }
+        .task-item.completed { opacity: 0.6; box-shadow: none; }
+        .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
         
-        .task-expanded { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
+        .task-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .task-details { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .task-title { font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
+        .task-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
+        
+        .task-expanded { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color); }
         .task-item.expanded .task-expanded { display: block; animation: fadeIn 0.3s ease; }
-        .task-notes { width: 100%; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 6px; padding: 8px; box-sizing: border-box; font-family: inherit; resize: vertical; min-height: 60px; margin-bottom: 10px; }
+        .task-notes { width: 100%; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 8px; padding: 12px; box-sizing: border-box; font-family: inherit; font-size: 0.9rem; resize: vertical; min-height: 70px; margin-bottom: 12px; transition: border-color 0.2s; outline: none; }
+        .task-notes:focus { border-color: var(--primary); }
 
-        .task-actions { display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end; }
-        .action-btn { background: var(--bg-color); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--text-color); font-size: 0.9rem; }
+        .task-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .action-btn { background: var(--bg-color); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 8px; cursor: pointer; color: var(--text-color); font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
         .action-btn:hover { background: var(--border-color); }
-        .btn-complete { background: var(--success-color); color: white; border: none; }
+        .btn-complete { background: var(--primary); color: white; border: none; }
+        .btn-complete:hover { background: var(--primary-hover); }
         
-        .cat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--accent-color); margin-right: 6px; }
+        .cat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary); }
 
-        /* Stats View */
+        /* Stats & Timer Views */
         .stats-container { display: flex; flex-direction: column; align-items: center; margin-top: 2rem; }
-        .circular-chart { display: block; margin: 10px auto; max-width: 80%; max-height: 250px; }
+        .circular-chart { display: block; margin: 20px auto; max-width: 70%; max-height: 250px; }
         .circle-bg { fill: none; stroke: var(--border-color); stroke-width: 3.8; }
         .circle { fill: none; stroke-width: 3.8; stroke-linecap: round; transition: stroke-dasharray 1s ease-out; }
-        .percentage { fill: var(--text-color); font-family: inherit; font-size: 0.5em; text-anchor: middle; font-weight: bold; }
+        .percentage { fill: var(--text-color); font-family: inherit; font-size: 0.5em; text-anchor: middle; font-weight: 700; }
 
-        /* Timer View */
-        .time-display { font-size: 5rem; font-weight: 200; margin: 2rem 0; text-align: center; }
+        .time-display { font-size: 5.5rem; font-weight: 700; margin: 3rem 0; text-align: center; letter-spacing: -2px; color: var(--primary); }
         .timer-controls { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
-        .btn-primary { background-color: var(--accent-color); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; box-sizing: border-box;}
-        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); padding: 12px 20px; border-radius: 8px; cursor: pointer; }
+        .btn-primary { background-color: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; width: 100%; box-sizing: border-box; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3); transition: 0.2s; }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); padding: 14px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-outline:hover { background: var(--border-color); }
 
-        /* Modals & FAB */
-        .fab { position: absolute; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background-color: var(--accent-color); color: white; border: none; font-size: 2rem; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 50; transition: 0.2s; }
-        .fab:hover { transform: scale(1.05); }
+        /* Mobile-Safe FAB */
+        .fab { 
+            position: absolute; 
+            /* Push up by 30px PLUS whatever the phone's native UI bar takes up */
+            bottom: calc(30px + env(safe-area-inset-bottom)); 
+            right: 30px; 
+            width: 64px; height: 64px; 
+            border-radius: 50%; 
+            background-color: var(--primary); 
+            color: white; border: none; 
+            display: flex; justify-content: center; align-items: center; 
+            cursor: pointer; 
+            box-shadow: var(--shadow-fab); 
+            z-index: 50; transition: 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        .fab:hover { transform: scale(1.08) translateY(-2px); }
 
-        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: flex-end; z-index: 100; backdrop-filter: blur(2px); }
+        /* Modals */
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); display: none; justify-content: center; align-items: flex-end; z-index: 100; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; }
-        .modal-content { background: var(--card-bg); width: 100%; padding: 2rem 1.5rem; border-radius: 20px 20px 0 0; box-sizing: border-box; animation: slideUp 0.3s ease; }
+        .modal-content { background: var(--card-bg); width: 100%; padding: 2rem 1.5rem calc(2rem + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; box-sizing: border-box; animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 -10px 40px rgba(0,0,0,0.1); }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-        .form-group { margin-bottom: 1rem; }
-        .form-group input, .form-group select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); box-sizing: border-box; font-family: inherit; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group input, .form-group select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); box-sizing: border-box; font-family: inherit; font-size: 1rem; font-weight: 500; outline: none; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
     </style>
 </head>
 <body>
@@ -129,10 +174,10 @@
 <div class="app-container">
     <header>
         <div class="header-actions">
-            <button class="icon-btn" onclick="exportData()" title="Backup">⬇️</button>
-            <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Restore">⬆️</button>
+            <button class="icon-btn" onclick="exportData()" title="Backup Data"><i data-lucide="download"></i></button>
+            <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Restore Data"><i data-lucide="upload"></i></button>
             <input type="file" id="importFile" style="display:none" onchange="importData(event)">
-            <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+            <button class="icon-btn" onclick="toggleTheme()"><i data-lucide="moon" id="themeIcon"></i></button>
         </div>
         <h1 class="greeting" id="greetingText">Good Morning</h1>
         <div class="live-clock" id="liveClock">Loading...</div>
@@ -156,51 +201,58 @@
         </div>
 
         <div class="date-picker-header" id="datePickerContainer">
-            <span id="viewingLabel">Viewing:</span>
-            <input type="date" id="viewDateFilter" onchange="renderTasks()">
+            <span id="viewingLabel">Viewing Schedule</span>
+            <div class="custom-date-picker">
+                <i data-lucide="calendar" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                <input type="date" id="viewDateFilter" onchange="renderTasks()">
+            </div>
         </div>
         
         <div id="emptyState" class="empty-state">
-            <div style="font-size: 3rem; margin-bottom: 10px;">☕</div>
-            All clear. Enjoy your time!
+            <i data-lucide="coffee" style="width: 48px; height: 48px; color: var(--border-color); margin-bottom: 1rem;"></i>
+            <span style="font-weight: 500;">All clear. Enjoy your time!</span>
         </div>
 
         <ul class="task-list" id="taskList"></ul>
     </div>
 
     <div id="timerView" class="view">
-        <div style="text-align: center; margin-top: 2rem;">
-            <label>Set focus time (min):</label>
-            <input type="number" id="customTimerInput" value="25" min="1" style="width:60px; padding:5px; border-radius:5px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-color);">
-            <button class="btn-outline" onclick="applyCustomTimer()" style="padding: 5px 10px;">Set</button>
+        <div style="text-align: center; margin-top: 1rem;">
+            <label style="font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 10px;">Focus Duration (min)</label>
+            <div class="custom-date-picker" style="display: inline-flex; width: auto; padding: 4px 8px;">
+                <input type="number" id="customTimerInput" value="25" min="1" style="width:60px; text-align: center;">
+                <button class="action-btn" onclick="applyCustomTimer()" style="border: none; background: var(--bg-color); padding: 6px 12px;">Set</button>
+            </div>
         </div>
         <div class="time-display" id="timeDisplay">25:00</div>
         <div class="timer-controls">
-            <button class="btn-primary" id="startTimerBtn" onclick="toggleTimer()">Start</button>
+            <button class="btn-primary" id="startTimerBtn" onclick="toggleTimer()">Start Focus</button>
             <button class="btn-outline" onclick="resetTimer()">Reset</button>
         </div>
     </div>
 
     <div id="statsView" class="view">
         <div class="stats-container">
-            <h2>Weekly Zen</h2>
-            <p style="color:#888; text-align:center;">Your completion rate for the last 7 days.</p>
+            <h2 style="margin: 0; font-size: 1.5rem;">Weekly Zen</h2>
+            <p style="color:var(--text-muted); text-align:center; margin-top: 5px; font-weight: 500;">Your completion rate over 7 days</p>
             <svg viewBox="0 0 36 36" class="circular-chart">
                 <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                <path class="circle" id="statCircle" stroke="var(--success-color)" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="circle" id="statCircle" stroke="var(--primary)" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                 <text x="18" y="20.35" class="percentage" id="statText">0%</text>
             </svg>
-            <h3 id="statSubtext">Keep it up!</h3>
+            <h3 id="statSubtext" style="font-weight: 600; color: var(--text-color);">Keep it up!</h3>
         </div>
     </div>
 
-    <button class="fab" onclick="openModal('taskModal')" id="mainFab">+</button>
+    <button class="fab" onclick="openModal('taskModal')" id="mainFab">
+        <i data-lucide="plus" style="width: 28px; height: 28px;"></i>
+    </button>
 
     <div class="modal-overlay" id="taskModal" onclick="closeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <h3 style="margin-top: 0;">Add Task</h3>
+            <h3 style="margin-top: 0; font-size: 1.25rem;">Create New Task</h3>
             <div class="form-group"><input type="text" id="taskInput" placeholder="What needs to be done?"></div>
-            <div class="form-group" style="display: flex; gap: 10px;">
+            <div class="form-group" style="display: flex; gap: 12px;">
                 <input type="date" id="dateInput">
                 <input type="time" id="timeInput">
             </div>
@@ -219,6 +271,7 @@
     
     // --- INIT ---
     document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons(); // Initialize SVG Icons
         document.getElementById('viewDateFilter').value = todayString;
         document.getElementById('dateInput').value = todayString;
         updateLiveClock();
@@ -230,7 +283,7 @@
     // --- UI & TABS ---
     function updateLiveClock() {
         const now = new Date();
-        document.getElementById('liveClock').innerText = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('liveClock').innerText = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + ' • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const hr = now.getHours();
         document.getElementById('greetingText').innerText = hr < 12 ? "Good Morning" : hr < 18 ? "Good Afternoon" : "Good Evening";
     }
@@ -253,29 +306,6 @@
         sel.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-    // --- HAPTICS & AUDIO ---
-    function triggerFeedback() {
-        if (navigator.vibrate) navigator.vibrate(50);
-        playSoftChime();
-    }
-
-    function playSoftChime() {
-        try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gainNode = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(800, ctx.currentTime);
-            gainNode.gain.setValueAtTime(0, ctx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.05);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
-            osc.connect(gainNode);
-            gainNode.connect(ctx.destination);
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 1);
-        } catch(e) {} // Ignore if audio context fails
-    }
-
     // --- TASKS ---
     function addTask() {
         const title = document.getElementById('taskInput').value.trim();
@@ -292,10 +322,9 @@
     }
 
     function toggleComplete(id, event) {
-        event.stopPropagation(); // Prevent expanding card
+        event.stopPropagation();
         let task = tasks.find(t => t.id === id);
         task.completed = !task.completed;
-        if(task.completed) triggerFeedback();
         saveData();
         renderTasks();
     }
@@ -358,9 +387,9 @@
         let start = new Date();
         if (viewType === 'month') {
             start = new Date(start.getFullYear(), start.getMonth(), 1);
-            start.setDate(start.getDate() - start.getDay()); // Roll back to Sunday
+            start.setDate(start.getDate() - start.getDay());
         } else {
-            start.setDate(start.getDate() - start.getDay()); // Current week start
+            start.setDate(start.getDate() - start.getDay());
         }
 
         const daysToRender = viewType === 'month' ? 35 : 7;
@@ -387,24 +416,17 @@
         
         list.innerHTML = '';
         
-        // Filter based on view
         let filteredTasks = [];
         if (currentCalView === 'day') {
             filteredTasks = tasks.filter(t => t.date === viewDate);
         } else if (currentCalView === 'week') {
             let start = new Date(); start.setDate(start.getDate() - start.getDay());
             let end = new Date(start); end.setDate(end.getDate() + 6);
-            filteredTasks = tasks.filter(t => {
-                let d = new Date(t.date);
-                return d >= start && d <= end;
-            });
+            filteredTasks = tasks.filter(t => { let d = new Date(t.date); return d >= start && d <= end; });
         } else {
             let start = new Date(); start.setDate(1);
             let end = new Date(start.getFullYear(), start.getMonth() + 1, 0);
-            filteredTasks = tasks.filter(t => {
-                let d = new Date(t.date);
-                return d >= start && d <= end;
-            });
+            filteredTasks = tasks.filter(t => { let d = new Date(t.date); return d >= start && d <= end; });
         }
 
         filteredTasks.sort((a, b) => {
@@ -413,7 +435,7 @@
         });
 
         if (filteredTasks.length === 0) {
-            emptyState.style.display = 'block';
+            emptyState.style.display = 'flex';
         } else {
             emptyState.style.display = 'none';
             filteredTasks.forEach(task => {
@@ -421,37 +443,37 @@
                 li.className = `task-item ${task.completed ? 'completed' : ''}`;
                 li.onclick = function() { toggleExpand(this); };
                 
-                let displayDate = currentCalView !== 'day' ? `<br>🗓 ${task.date}` : '';
+                let displayDate = currentCalView !== 'day' ? `<span style="margin-left:8px;"><i data-lucide="calendar" style="width:12px;height:12px;margin-right:2px;"></i>${task.date}</span>` : '';
+                let displayTime = task.time ? `<span style="margin-left:8px;"><i data-lucide="clock" style="width:12px;height:12px;margin-right:2px;"></i>${task.time}</span>` : '';
 
                 li.innerHTML = `
                     <div class="task-header">
                         <div class="task-details">
                             <span class="task-title">${task.title}</span>
                             <div class="task-meta">
-                                <span class="cat-dot"></span>${task.category} ${task.time ? ' • ⏰ ' + task.time : ''} ${displayDate}
+                                <span class="cat-dot"></span>${task.category} ${displayTime} ${displayDate}
                             </div>
                         </div>
                     </div>
                     <div class="task-expanded" onclick="event.stopPropagation()">
-                        <textarea class="task-notes" placeholder="Add markdown notes, links, or sub-tasks here..." onchange="updateNotes('${task.id}', this.value)">${task.notes || ''}</textarea>
+                        <textarea class="task-notes" placeholder="Add notes or links..." onchange="updateNotes('${task.id}', this.value)">${task.notes || ''}</textarea>
                         <div class="task-actions">
-                            <button class="action-btn" onclick="snoozeTask('${task.id}', event)" title="Snooze to tomorrow">🌙 Snooze</button>
-                            <button class="action-btn" onclick="deleteTask('${task.id}', event)">🗑 Delete</button>
-                            <button class="action-btn btn-complete" onclick="toggleComplete('${task.id}', event)">${task.completed ? 'Undo' : '✔ Complete'}</button>
+                            <button class="action-btn" onclick="snoozeTask('${task.id}', event)"><i data-lucide="calendar-clock" style="width:14px;height:14px;"></i> Snooze</button>
+                            <button class="action-btn" onclick="deleteTask('${task.id}', event)"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Delete</button>
+                            <button class="action-btn btn-complete" onclick="toggleComplete('${task.id}', event)"><i data-lucide="check" style="width:14px;height:14px;"></i> ${task.completed ? 'Undo' : 'Complete'}</button>
                         </div>
                     </div>
                 `;
                 list.appendChild(li);
             });
+            lucide.createIcons(); // Re-initialize icons for newly added task elements
         }
     }
 
     // --- STATS / ANALYTICS ---
     function renderStats() {
-        let lastWeek = new Date();
-        lastWeek.setDate(lastWeek.getDate() - 7);
+        let lastWeek = new Date(); lastWeek.setDate(lastWeek.getDate() - 7);
         let recentTasks = tasks.filter(t => new Date(t.date) >= lastWeek);
-        
         let total = recentTasks.length;
         let completed = recentTasks.filter(t => t.completed).length;
         let percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
@@ -460,7 +482,7 @@
         document.getElementById('statText').textContent = `${percentage}%`;
         
         let subtext = "Take a break!";
-        if(percentage < 50) subtext = "Let's build momentum.";
+        if(percentage < 50 && total > 0) subtext = "Let's build momentum.";
         if(percentage >= 50) subtext = "Solid progress!";
         if(percentage >= 80) subtext = "You are on fire! 🔥";
         document.getElementById('statSubtext').textContent = subtext;
@@ -469,56 +491,47 @@
     // --- DATA PORTABILITY ---
     function exportData() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tasks));
-        const anchor = document.createElement('a');
-        anchor.setAttribute("href", dataStr);
-        anchor.setAttribute("download", "schedule_backup.json");
-        anchor.click();
+        const anchor = document.createElement('a'); anchor.setAttribute("href", dataStr); anchor.setAttribute("download", "schedule_backup.json"); anchor.click();
     }
-
     function importData(event) {
-        const file = event.target.files[0];
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            tasks = JSON.parse(e.target.result);
-            saveData(); renderTasks();
-        };
+        const file = event.target.files[0]; const reader = new FileReader();
+        reader.onload = (e) => { tasks = JSON.parse(e.target.result); saveData(); renderTasks(); };
         reader.readAsText(file);
     }
 
     // --- FOCUS TIMER ---
     let timerInterval, totalSeconds = 25 * 60, isRunning = false;
-    function applyCustomTimer() {
-        totalSeconds = (parseInt(document.getElementById('customTimerInput').value) || 25) * 60;
-        updateTimerDisplay(); resetTimer();
-    }
+    function applyCustomTimer() { totalSeconds = (parseInt(document.getElementById('customTimerInput').value) || 25) * 60; updateTimerDisplay(); resetTimer(); }
     function updateTimerDisplay() {
-        let m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
-        let s = (totalSeconds % 60).toString().padStart(2, '0');
+        let m = Math.floor(totalSeconds / 60).toString().padStart(2, '0'); let s = (totalSeconds % 60).toString().padStart(2, '0');
         document.getElementById('timeDisplay').innerText = `${m}:${s}`;
     }
     function toggleTimer() {
         const btn = document.getElementById('startTimerBtn');
-        if (isRunning) {
-            clearInterval(timerInterval); btn.innerText = "Resume";
-        } else {
-            btn.innerText = "Pause";
+        if (isRunning) { clearInterval(timerInterval); btn.innerText = "Resume Focus"; } 
+        else {
+            btn.innerText = "Pause Focus";
             timerInterval = setInterval(() => {
                 if (totalSeconds > 0) { totalSeconds--; updateTimerDisplay(); } 
-                else { clearInterval(timerInterval); triggerFeedback(); alert("Focus complete!"); resetTimer(); }
+                else { clearInterval(timerInterval); alert("Focus complete!"); resetTimer(); }
             }, 1000);
         }
         isRunning = !isRunning;
     }
-    function resetTimer() {
-        clearInterval(timerInterval); isRunning = false;
-        document.getElementById('startTimerBtn').innerText = "Start";
-        applyCustomTimer();
-    }
+    function resetTimer() { clearInterval(timerInterval); isRunning = false; document.getElementById('startTimerBtn').innerText = "Start Focus"; applyCustomTimer(); }
 
-    // --- THEME ---
+    // --- TRUE DARK MODE FIX ---
     function toggleTheme() {
-        const isDark = document.body.toggleAttribute('data-theme', 'dark');
-        document.getElementById('themeBtn').innerText = isDark ? '☀️' : '🌙';
+        const body = document.body;
+        const icon = document.getElementById('themeIcon');
+        if (body.getAttribute('data-theme') === 'dark') {
+            body.removeAttribute('data-theme');
+            icon.setAttribute('data-lucide', 'moon');
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            icon.setAttribute('data-lucide', 'sun');
+        }
+        lucide.createIcons(); // Refresh the icon so it changes shape
     }
 </script>
 </body>
